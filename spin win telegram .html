@@ -1,0 +1,114 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Spin & Win</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#f59e0b;color-scheme:dark}
+    body{margin:0;font-family:sans-serif;background:linear-gradient(180deg,#071025 0%, #0b1220 100%);color:#fff}
+    .wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+    .card{background:rgba(255,255,255,0.05);padding:24px;border-radius:12px;text-align:center;width:100%;max-width:460px;box-shadow:0 8px 30px rgba(0,0,0,0.5)}
+    .wheel{width:220px;height:220px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#f97316 0 60deg,#fde68a 60deg 120deg,#60a5fa 120deg 180deg,#34d399 180deg 240deg,#f59e0b 240deg 300deg,#ef4444 300deg 360deg);box-shadow:0 8px 30px rgba(0,0,0,0.5)}
+    .pointer{width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:20px solid var(--accent);position:relative;top:-110px;left:8px}
+    button,.btn{padding:10px 16px;border:none;border-radius:8px;cursor:pointer;font-weight:bold;margin:4px;display:inline-block;text-decoration:none}
+    .spin-btn{background:linear-gradient(90deg,#f97316,#f59e0b);color:#000}
+    .claim-btn{background:#374151;color:#fff}
+    .tg-btn{background:#229ED9;color:#fff}
+    .upi-btn{background:#25D366;color:#fff}
+    .result{margin-top:12px;font-size:16px;min-height:20px}
+    .channels,.upi{margin-top:16px}
+    input{padding:10px;width:90%;border-radius:6px;border:none;margin-bottom:10px}
+    .success{margin-top:15px;color:#34d399;font-weight:bold}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>🎉 Spin & Win 🎉</h1>
+
+      <div class="wheel" id="wheel">
+        <div class="pointer"></div>
+        <div style="position:absolute;font-weight:700;">SPIN</div>
+      </div>
+
+      <div>
+        <button id="spinBtn" class="spin-btn">SPIN</button>
+        <button id="claimBtn" class="claim-btn">Claim Reward</button>
+      </div>
+
+      <div class="result" id="result"></div>
+
+      <!-- Channels -->
+      <div class="channels">
+        <h3>✅ Join All Channels First</h3>
+        <a href="https://t.me/+YgVujYxPgckyOGE1" target="_blank" class="btn tg-btn">Channel 1</a>
+        <a href="https://t.me/+8ONsMKYLY_xhNDhl" target="_blank" class="btn tg-btn">Channel 2</a>
+        <a href="https://t.me/+nAJsozcPevRmZGM1" target="_blank" class="btn tg-btn">Channel 3</a>
+        <a href="https://t.me/+O41mC_vcZz43MTJl" target="_blank" class="btn tg-btn">Channel 4</a>
+        <a href="https://t.me/+iPpNJGolMuFlYjJl" target="_blank" class="btn tg-btn">Channel 5</a>
+        <a href="https://t.me/+X7_D5G_23lllZTU1" target="_blank" class="btn tg-btn">Channel 6</a>
+      </div>
+
+      <!-- UPI -->
+      <div class="upi" id="upiSection" style="display:none;">
+        <h3>💰 Get Your Reward via UPI</h3>
+        <input type="text" id="upiId" placeholder="Enter your UPI ID (e.g. name@upi)">
+        <button id="upiBtn" class="btn upi-btn">Submit UPI</button>
+        <div id="successMsg" class="success" style="display:none;">✅ Your payment will be received in 24 hours.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const spinBtn=document.getElementById("spinBtn");
+    const claimBtn=document.getElementById("claimBtn");
+    const wheel=document.getElementById("wheel");
+    const result=document.getElementById("result");
+    const upiSection=document.getElementById("upiSection");
+    const upiBtn=document.getElementById("upiBtn");
+    const upiIdInput=document.getElementById("upiId");
+    const successMsg=document.getElementById("successMsg");
+
+    const prizes=["₹10","₹30","₹50","₹100","₹199","₹299"];
+    let currentPrize=null;
+    let spinning=false;
+    let joined=true; // channel join check
+
+    spinBtn.addEventListener("click",()=>{
+      if(spinning) return;
+      spinning=true;
+      result.textContent="Spinning...";
+      const index=Math.floor(Math.random()*prizes.length);
+      const slice=360/prizes.length;
+      const target=3600+(index*slice)+(slice/2);
+      wheel.style.transition="transform 4s cubic-bezier(.2,.9,.1,1)";
+      wheel.style.transform=`rotate(${target}deg)`;
+
+      wheel.addEventListener("transitionend",function handler(){
+        wheel.style.transition="";
+        const norm=target%360;
+        wheel.style.transform=`rotate(${norm}deg)`;
+        currentPrize=prizes[index];
+        result.textContent="🎊 You won: "+currentPrize;
+        spinning=false;
+        wheel.removeEventListener("transitionend",handler);
+      },{once:true});
+    });
+
+    claimBtn.addEventListener("click",()=>{
+      if(!currentPrize){alert("❌ Pehle spin karo!");return;}
+      if(!joined){alert("⚠️ Pehle sabhi channels join karo!");return;}
+      upiSection.style.display="block";
+    });
+
+    upiBtn.addEventListener("click",()=>{
+      const upiId=upiIdInput.value.trim();
+      if(!upiId){alert("⚠️ Pehle apna UPI ID daalo!");return;}
+      successMsg.style.display="block"; // success message dikhega
+      upiBtn.disabled=true; // dobara submit na ho
+      upiIdInput.disabled=true;
+    });
+  </script>
+</body>
+</html>
